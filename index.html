@@ -44,6 +44,10 @@ h1 { margin:0; font-size:64px; font-weight:900; line-height:1.02; }
 .store .t small { font-size:11px; font-weight:700; }
 .store .t b { font-size:19px; font-weight:900; }
 .soon { font-size:12px; font-weight:800; color:var(--soft); }
+a.store { text-decoration:none; }
+a.store:hover { filter:brightness(1.15); }
+a.store:focus-visible { outline:3px solid var(--blue, #2457D6); outline-offset:2px; }
+.store.off { background:#8791A5; cursor:default; }
 .phone { width:310px; height:644px; flex:none; border-radius:46px; background:#fff; border:10px solid var(--ink); overflow:hidden; display:flex; flex-direction:column; box-shadow:0 30px 60px rgba(36,87,214,.25); }
 .phone .screen { padding:20px 16px 0; display:flex; flex-direction:column; gap:9px; background:var(--page); flex:1; }
 .phone .app { font-size:17px; font-weight:900; text-align:center; }
@@ -129,7 +133,7 @@ footer nav a { font-size:13px; font-weight:900; color:var(--blue); text-decorati
       <h1 data-t="hero_title">Care for your pet, together</h1>
       <p class="lead" data-t="hero_lead">One tap to feed. Everyone in the family sees who did what, and your pet lives in the app as its own little Chan.</p>
       <div class="stores">STORES</div>
-      <span class="soon" data-t="soon">Coming soon · 7 days free</span>
+      <span class="soon" data-t="soon">7 days free · Google Play coming soon</span>
     </div>
     <div class="phone" aria-hidden="true">
       <div class="screen">
@@ -187,7 +191,7 @@ footer nav a { font-size:13px; font-weight:900; color:var(--blue); text-decorati
     <img src="img/rocky.webp" alt="">
     <h2 data-t="cta">Bring your pet home to RockyChan</h2>
     <div class="stores">STORES</div>
-    <span class="soon" data-t="soon">Coming soon · 7 days free</span>
+    <span class="soon" data-t="soon">7 days free · Google Play coming soon</span>
   </div>
 
   <footer>
@@ -203,7 +207,7 @@ const T = {
     nav_features: 'Features', nav_plan: 'Family plan', nav_faq: 'FAQ', nav_support: 'Support', download: 'Download',
     hero_kicker: 'Pet care for the whole family', hero_title: 'Care for your pet, together',
     hero_lead: 'One tap to feed. Everyone in the family sees who did what, and your pet lives in the app as its own little Chan.',
-    soon: 'Coming soon · 7 days free', as_top: 'Download on the', gp_top: 'GET IT ON',
+    soon: '7 days free · Google Play coming soon', as_top: 'Download on the', gp_top: 'COMING SOON TO', as_label: 'Download RockyChan on the App Store', gp_label: 'RockyChan is coming soon to Google Play',
     phone_who: 'Rocky & Pablo', feed: 'Feed', bathroom: 'Bathroom', medicine: 'Medicine', fed: 'Fed 7:46 AM · Sam',
     x1: '✓ 7 days free', x2: '✓ One price for up to 4 people', x3: '✓ English and Español', x4: '✓ Works offline',
     f_kicker: 'Features', f_title: 'Everything your family needs to care for your pets',
@@ -234,7 +238,7 @@ const T = {
     nav_features: 'Funciones', nav_plan: 'Plan familiar', nav_faq: 'Preguntas', nav_support: 'Ayuda', download: 'Descargar',
     hero_kicker: 'El cuidado de tu mascota, en familia', hero_title: 'Cuiden juntos a su mascota',
     hero_lead: 'Un toque para darle de comer. Toda la familia ve quién hizo qué, y tu mascota vive en la app como su propio Chan.',
-    soon: 'Muy pronto · 7 días gratis', as_top: 'Descárgalo en el', gp_top: 'DISPONIBLE EN',
+    soon: '7 días gratis · Google Play muy pronto', as_top: 'Descárgalo en el', gp_top: 'MUY PRONTO EN', as_label: 'Descarga RockyChan en el App Store', gp_label: 'RockyChan llegará pronto a Google Play',
     phone_who: 'Rocky y Pablo', feed: 'Dar de comer', bathroom: 'Baño', medicine: 'Medicina', fed: 'Comió 7:46 AM · Sam',
     x1: '✓ 7 días gratis', x2: '✓ Un precio para hasta 4 personas', x3: '✓ Español e inglés', x4: '✓ Funciona sin conexión',
     f_kicker: 'Funciones', f_title: 'Todo lo que tu familia necesita para cuidar a sus mascotas',
@@ -274,8 +278,10 @@ function render() {
   document.querySelectorAll('[data-alt]').forEach((el) => { el.alt = t[el.dataset.alt]; });
   const b = document.getElementById('lang');
   b.textContent = lang.toUpperCase(); b.setAttribute('aria-label', t.lang_label);
-  const store = (glyph, top, big) => `<div class="store"><span class="glyph">${glyph}</span><span class="t"><small>${top}</small><b>${big}</b></span></div>`;
-  document.querySelectorAll('.stores').forEach((el) => { el.innerHTML = store(APPLE, t.as_top, 'App Store') + store(PLAY, t.gp_top, 'Google Play'); });
+  const inner = (glyph, top, big) => `<span class="glyph">${glyph}</span><span class="t"><small>${top}</small><b>${big}</b></span>`;
+  const appStore = `<a class="store" href="https://apps.apple.com/us/app/rockychan/id6835306841" target="_blank" rel="noopener" aria-label="${t.as_label}">${inner(APPLE, t.as_top, 'App Store')}</a>`;
+  const googlePlay = `<div class="store off" role="note" aria-label="${t.gp_label}">${inner(PLAY, t.gp_top, 'Google Play')}</div>`;
+  document.querySelectorAll('.stores').forEach((el) => { el.innerHTML = appStore + googlePlay; });
   document.querySelector('.faq').innerHTML = t.faq.map(([q, a], i) =>
     `<div class="item"><button class="q" type="button" aria-expanded="${open === i}" data-i="${i}"><span>${esc(q)}</span><span class="sign" aria-hidden="true">${open === i ? '−' : '+'}</span></button>${open === i ? `<p class="a">${esc(a)}</p>` : ''}</div>`).join('');
 }
